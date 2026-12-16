@@ -59,13 +59,15 @@ main{padding:12px 14px;max-width:720px;margin:0 auto}
 label.c{display:block;font-size:.85rem;color:var(--fg2);margin:14px 0 4px}
 .in{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 textarea.in{min-height:90px;resize:none;overflow:hidden}
-.riga{display:flex;gap:6px;margin-bottom:6px;align-items:center}
-.riga .q{flex:0 0 41%}
+.riga{display:flex;gap:4px;margin-bottom:6px;align-items:center}
+.riga .q{flex:0 0 32%}
 .riga .n{flex:1;min-width:0}
-.ind{flex:0 0 26px;height:38px;border:none;background:none;font-size:1.05rem;color:var(--acc);cursor:pointer;padding:0}
+.riga .in{padding:10px 8px}
+.porz-ed{display:flex;align-items:center;gap:10px}
+.ind{flex:0 0 24px;height:38px;border:none;background:none;font-size:1.05rem;color:var(--acc);cursor:pointer;padding:0}
 .ind.no{color:var(--fg2)}
 .ind.v{visibility:hidden}
-.del{flex:0 0 26px;height:38px;border:none;background:none;color:#b3261e;font-size:1.2rem;cursor:pointer;padding:0}
+.del{flex:0 0 24px;height:38px;border:none;background:none;color:#b3261e;font-size:1.2rem;cursor:pointer;padding:0}
 .rimosso{color:var(--fg2);font-size:.85rem}
 /* sheet */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -656,7 +658,10 @@ function vistaModifica(r, extra) {
     h('label', { class: 'c', for: 'f-titolo', text: 'Titolo' }),
     h('input', { class: 'in', id: 'f-titolo', value: base.titolo, placeholder: 'Es. Insalata russa', enterkeyhint: 'next' }),
     h('label', { class: 'c', for: 'f-porz', text: 'Dosi per quante persone' }),
-    h('input', { class: 'in', id: 'f-porz', type: 'number', inputmode: 'numeric', min: '1', max: '99', value: String(base.porzioni), style: 'width:110px' }),
+    h('div', { class: 'porz-ed' },
+      h('button', { class: 'pb', type: 'button', 'aria-label': 'Meno', onclick: () => cambiaPorzForm(-1) }, '−'),
+      h('input', { class: 'in', id: 'f-porz', type: 'number', inputmode: 'numeric', min: '1', max: '99', value: String(base.porzioni), style: 'width:84px;text-align:center;font-size:1.3rem;font-weight:700' }),
+      h('button', { class: 'pb', type: 'button', 'aria-label': 'Più', onclick: () => cambiaPorzForm(1) }, '+')),
     h('label', { class: 'c', text: 'Ingredienti (quantità · nome, nota)' }),
     righeEl, leg,
     h('button', { class: 'tbtn', style: 'margin-top:8px', onclick: () => { aggiungiRiga(null, true); } }, '+ Ingrediente'),
@@ -674,6 +679,10 @@ function vistaModifica(r, extra) {
   aggFoto();
   formSnap = snapForm();
   if (nuova && !preset) document.getElementById('f-titolo').focus();
+}
+function cambiaPorzForm(d) {
+  const i = document.getElementById('f-porz');
+  i.value = String(Math.max(1, Math.min(99, (parseInt(i.value, 10) || 1) + d)));
 }
 function aggiungiRiga(i, focus) {
   i = i || { qta: '', nome: '', nota: '', fisso: false };
