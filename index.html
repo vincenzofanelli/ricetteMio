@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-v5-192.png">
 <link rel="apple-touch-icon" href="icon-v5-192.png">
-<meta name="theme-color" content="#c8452f">
+<meta name="theme-color" content="#cde8e2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -61,7 +61,9 @@ label.c{display:block;font-size:.85rem;color:var(--fg2);margin:14px 0 4px}
 textarea.in{min-height:90px;resize:none;overflow:hidden}
 .riga{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .r1{display:flex;gap:6px;align-items:center;margin-bottom:6px}
-.r1 .q{flex:1;min-width:0}
+.r1 .n{flex:1;min-width:0}
+.r2{display:flex;gap:6px;align-items:center}
+.r2 .q{flex:1;min-width:0}
 .ubtn{flex:0 0 auto;max-width:48%;height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .ubtn.sel{color:var(--fg);font-weight:600;border-color:var(--acc)}
 .ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:12px}
@@ -682,7 +684,6 @@ function vistaModifica(r, extra) {
   fotoForm = null;
   const vista = document.getElementById('vista');
   righeEl = h('div');
-  const leg = h('div', { class: 'leg', text: '🔓 si adatta alle porzioni · 🔒 quantità fissa (tocca il lucchetto per cambiare) · lucchetto sbiadito: non adattabile, resta com’è' });
   const ta = (id, val, ph) => { const t = h('textarea', { class: 'in', id, placeholder: ph, value: val }); t.addEventListener('input', () => autosize(t)); return t; };
   const prep = ta('f-prep', base.preparazione, 'Come si prepara…');
   const note = ta('f-note', base.note, 'I tuoi memo su questa ricetta');
@@ -709,7 +710,7 @@ function vistaModifica(r, extra) {
       h('input', { class: 'in', id: 'f-porz', type: 'number', inputmode: 'numeric', min: '1', max: '99', value: String(base.porzioni), style: 'width:84px;text-align:center;font-size:1.3rem;font-weight:700' }),
       h('button', { class: 'pb', type: 'button', 'aria-label': 'Più', onclick: () => cambiaPorzForm(1) }, '+')),
     h('label', { class: 'c', text: 'Ingredienti' }),
-    righeEl, leg,
+    righeEl,
     h('button', { class: 'tbtn', style: 'margin-top:8px', onclick: () => { aggiungiRiga(null, true); } }, '+ Ingrediente'),
     h('label', { class: 'c', for: 'f-prep', text: 'Preparazione' }), prep,
     h('label', { class: 'c', for: 'f-note', text: 'Note' }), note,
@@ -766,20 +767,20 @@ function aggiungiRiga(i, focus) {
     ind.textContent = vuota ? '' : (!ok || rg.dataset.fisso === '1' ? '🔒' : '🔓');
   }
   q.addEventListener('input', agg);
-  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); n.focus(); } });
-  n.addEventListener('keydown', e => {
+  q.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
     const next = rg.nextElementSibling;
-    if (next) next.querySelector('.q').focus(); else aggiungiRiga(null, true);
+    if (next) next.querySelector('.n').focus(); else aggiungiRiga(null, true);
   });
+  n.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); q.focus(); } });
   const del = h('button', { class: 'del', type: 'button', 'aria-label': 'Togli ingrediente', onclick: () => {
     if (righeEl.children.length === 1) { q.value = ''; n.value = ''; rg.dataset.fisso = '0'; rg.dataset.unita = ''; agg(); return; }
     rg.remove();
   } }, '✕');
-  rg.append(h('div', { class: 'r1' }, q, ub, ind, del), n);
+  rg.append(h('div', { class: 'r1' }, n, del), h('div', { class: 'r2' }, q, ub, ind));
   righeEl.append(rg); agg();
-  if (focus) q.focus();
+  if (focus) n.focus();
 }
 async function salvaForm() {
   const f = leggiForm();
