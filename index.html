@@ -62,6 +62,10 @@ textarea.in{min-height:90px;resize:none;overflow:hidden}
 .riga{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .r1{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .r1 .n{flex:1;min-width:0}
+.dett{display:flex;align-items:center;gap:10px;margin-top:6px}
+.dett .leg{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mic{flex:0 0 auto;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;cursor:pointer}
+.mic.on{background:#fde7e3;border-color:#b3261e;color:#b3261e;font-weight:700}
 .r2{display:flex;gap:6px;align-items:center}
 .r2 .q{flex:1;min-width:0}
 .ubtn{flex:0 0 auto;max-width:48%;height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -267,6 +271,27 @@ function componiQta(q, u) {
     if (top != null && top > 1 && ha(PLURALI, u)) label = PLURALI[u];
   }
   return q ? q + ' ' + label : label;
+}
+
+// ── Dettatura: parole di punteggiatura e accodamento al testo ────────────────
+function dettatoPulito(seg) {
+  let t = String(seg || '').trim();
+  if (!t) return '';
+  t = t.replace(/\s*\bpunto e virgola\b/gi, ';').replace(/\s*\bdue punti\b/gi, ':')
+       .replace(/\s*\bvirgola\b/gi, ',').replace(/\s*\ba capo\b\s*/gi, '\n')
+       .replace(/\s*(?<!\b(?:a|al|il|del|dal|di)\s+)\bpunto\s*$/i, '.');   // "punto" solo a fine frase; "a punto", "al punto" restano com'è
+  return t.trim();
+}
+function accodaDettato(esistente, seg) {
+  const nuovo = dettatoPulito(seg);
+  if (!nuovo) return esistente;
+  const ex = String(esistente || '');
+  const exT = ex.replace(/[ \t]+$/, '');
+  let t = nuovo.replace(/\n[ \t]*([a-zà-ÿ])/g, (m, c) => '\n' + c.toUpperCase());
+  if (!exT || /[.!?\n]$/.test(exT)) t = t.charAt(0).toUpperCase() + t.slice(1);
+  if (!exT) return t;
+  if (/^[,;:.\n]/.test(t)) return exT + t;
+  return exT + (/\n$/.test(exT) ? '' : ' ') + t;
 }
 
 // ── Testo di condivisione (WhatsApp) e lettura inversa ───────────────────────
@@ -500,7 +525,7 @@ window.addEventListener('popstate', e => {
   mostra(s.v, s.id);
 });
 function mostra(v, id, extra) {
-  chiudiSheet();
+  chiudiSheet(); fermaDettatura();
   VISTA = { v, id: id || null, extra: extra || null };
   const r = id ? trova(id) : null;
   if (v === 'dettaglio' && !r) VISTA = { v: 'lista', id: null, extra: null };
@@ -675,6 +700,55 @@ function leggiForm() {
 const snapForm = () => JSON.stringify(leggiForm()) + '|' + (fotoForm == null ? 'x' : fotoForm.length);
 function formSporco() { try { return formSnap != null && snapForm() !== formSnap; } catch (e) { return false; } }
 
+// ── Dettatura vocale (microfono del browser, serve internet) ─────────────────
+const SR_API = window.SpeechRecognition || window.webkitSpeechRecognition;
+let _dett = null;     // {rec, ta, btn, stato, attivo, vuoti}
+function fermaDettatura(msg) {
+  const d = _dett; _dett = null;
+  if (!d) return;
+  d.attivo = false;
+  try { d.rec.onend = null; d.rec.onerror = null; d.rec.onresult = null; d.rec.stop(); } catch (e) {}
+  if (d.btn && d.btn.isConnected) { d.btn.textContent = '🎤 Detta'; d.btn.classList.remove('on'); }
+  if (d.stato && d.stato.isConnected) d.stato.textContent = msg || '';
+}
+function avviaDettatura(ta, btn, stato) {
+  if (_dett) { const stessa = _dett.ta === ta; fermaDettatura(); if (stessa) return; }
+  if (!SR_API) { toast('Dettatura non disponibile su questo browser: usa il microfono della tastiera'); return; }
+  const d = { rec: new SR_API(), ta, btn, stato, attivo: true, vuoti: 0 };
+  d.rec.lang = 'it-IT'; d.rec.continuous = false; d.rec.interimResults = true; d.rec.maxAlternatives = 1;
+  d.rec.onresult = e => {
+    let prov = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) { d.vuoti = 0; ta.value = accodaDettato(ta.value, r[0].transcript); ta.dispatchEvent(new Event('input')); prov = ''; }
+      else prov += r[0].transcript;
+    }
+    stato.textContent = '🎤 Ti ascolto… ' + prov;
+  };
+  d.rec.onerror = e => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;           // gestiti da onend
+    const msg = { 'not-allowed': 'Microfono non consentito: abilitalo nelle impostazioni del sito',
+      'service-not-allowed': 'Microfono non consentito: abilitalo nelle impostazioni del sito',
+      'network': 'Serve la connessione internet per la dettatura',
+      'audio-capture': 'Microfono non disponibile' }[e.error] || 'Dettatura interrotta (' + e.error + ')';
+    fermaDettatura(); toast(msg);
+  };
+  d.rec.onend = () => {
+    if (_dett !== d || !d.attivo) return;
+    d.vuoti++;
+    if (d.vuoti > 4) { fermaDettatura('Dettatura ferma: non sento nessuna voce'); return; }
+    setTimeout(() => { if (_dett === d && d.attivo) { try { d.rec.start(); } catch (e) {} } }, 150);
+  };
+  _dett = d;
+  btn.textContent = '⏹ Ferma'; btn.classList.add('on'); stato.textContent = '🎤 Ti ascolto…';
+  try { d.rec.start(); } catch (e) { fermaDettatura(); toast('Non riesco ad avviare il microfono'); }
+}
+function campoDettatura(ta) {
+  const stato = h('span', { class: 'leg' });
+  const btn = h('button', { class: 'mic', type: 'button' }, '🎤 Detta');
+  btn.addEventListener('click', () => avviaDettatura(ta, btn, stato));
+  return h('div', { class: 'dett' }, btn, stato);
+}
 function vistaModifica(r, extra) {
   const preset = extra && extra.preset;
   const base = preset || r || { titolo: '', porzioni: 4, ingredienti: [{ qta: '', nome: '', nota: '', fisso: false }], preparazione: '', note: '', foto: false };
@@ -712,8 +786,8 @@ function vistaModifica(r, extra) {
     h('label', { class: 'c', text: 'Ingredienti' }),
     righeEl,
     h('button', { class: 'tbtn', style: 'margin-top:8px', onclick: () => { aggiungiRiga(null, true); } }, '+ Ingrediente'),
-    h('label', { class: 'c', for: 'f-prep', text: 'Preparazione' }), prep,
-    h('label', { class: 'c', for: 'f-note', text: 'Note' }), note,
+    h('label', { class: 'c', for: 'f-prep', text: 'Preparazione' }), prep, campoDettatura(prep),
+    h('label', { class: 'c', for: 'f-note', text: 'Note' }), note, campoDettatura(note),
     h('label', { class: 'c', text: 'Foto (es. dall’agenda)' }),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start' },
       h('button', { class: 'tbtn', onclick: () => fotoIn.click() }, '📷 Scegli o scatta foto'), fotoRm, fotoIn),
