@@ -1,8 +1,8 @@
 // Ricettario — Service Worker
 // Incrementare CACHE_NAME a ogni pubblicazione su GitHub Pages: è ciò che fa comparire
 // il pulsante giallo "Aggiornamento disponibile" e invalida la cache (anche su iPhone/iPad).
-const CACHE_NAME = 'ricettario-v3';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'ricettario-v8';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-v5-192.png', './icon-v5-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(

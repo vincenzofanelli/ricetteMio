@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ricettario</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-v5-192.png">
+<link rel="apple-touch-icon" href="icon-v5-192.png">
 <meta name="theme-color" content="#c8452f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,15 +59,20 @@ main{padding:12px 14px;max-width:720px;margin:0 auto}
 label.c{display:block;font-size:.85rem;color:var(--fg2);margin:14px 0 4px}
 .in{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 textarea.in{min-height:90px;resize:none;overflow:hidden}
-.riga{display:flex;gap:2px;margin-bottom:6px;align-items:center}
-.riga .q{flex:0 0 18%}
-.riga .n{flex:1;min-width:0}
-.riga .in{padding:10px 6px}
+.riga{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.r1{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.r1 .q{flex:1;min-width:0}
+.ubtn{flex:0 0 auto;max-width:48%;height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ubtn.sel{color:var(--fg);font-weight:600;border-color:var(--acc)}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:12px}
+.ub{padding:12px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;font-size:.92rem;cursor:pointer}
+.ub.sel{border-color:var(--acc);background:var(--warn-bg);font-weight:700}
+.sheet h3{margin:8px 0 6px;font-size:.85rem;color:var(--fg2);font-weight:600}
 .porz-ed{display:flex;align-items:center;gap:10px}
-.ind{flex:0 0 18px;height:38px;border:none;background:none;font-size:1.05rem;color:var(--acc);cursor:pointer;padding:0}
-.ind.no{color:var(--fg2)}
+.ind{flex:0 0 36px;height:42px;border:none;background:none;font-size:1.25rem;cursor:pointer;padding:0}
+.ind.no{opacity:.35}
 .ind.v{visibility:hidden}
-.del{flex:0 0 18px;height:38px;border:none;background:none;color:#b3261e;font-size:1.2rem;cursor:pointer;padding:0}
+.del{flex:0 0 36px;height:42px;border:none;background:none;color:#b3261e;font-size:1.2rem;cursor:pointer;padding:0}
 .rimosso{color:var(--fg2);font-size:.85rem}
 /* sheet */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -155,7 +160,7 @@ function leggiQta(testo) {
 }
 
 const METRICHE = {g:'g',gr:'g',grammo:'g',grammi:'g',kg:'kg',chilo:'kg',chili:'kg',chilogrammo:'kg',chilogrammi:'kg',ml:'ml',millilitro:'ml',millilitri:'ml',l:'l',lt:'l',litro:'l',litri:'l',cl:'cl',dl:'dl'};
-const PLURALI = {cucchiaio:'cucchiai',cucchiaino:'cucchiaini',bicchiere:'bicchieri',bicchierino:'bicchierini',goccia:'gocce',tazza:'tazze',tazzina:'tazzine',spicchio:'spicchi',fetta:'fette',foglia:'foglie',rametto:'rametti',ciuffo:'ciuffi',mazzetto:'mazzetti',grammo:'grammi',chilo:'chili',etto:'etti',litro:'litri',pezzo:'pezzi',costa:'coste',scatola:'scatole',barattolo:'barattoli',bustina:'bustine',cubetto:'cubetti',panetto:'panetti',vasetto:'vasetti',mestolo:'mestoli',manciata:'manciate',noce:'noci',pugno:'pugni',uovo:'uova',tuorlo:'tuorli',albume:'albumi',patata:'patate',carota:'carote',cipolla:'cipolle',zucchina:'zucchine',melanzana:'melanzane',pomodoro:'pomodori',limone:'limoni',arancia:'arance',mela:'mele',pera:'pere',peperone:'peperoni',cetriolino:'cetriolini',banana:'banane',filetto:'filetti',acciuga:'acciughe',salsiccia:'salsicce',fungo:'funghi',carciofo:'carciofi',cipollotto:'cipollotti',scalogno:'scalogni',gambero:'gamberi',fagiolo:'fagioli'};
+const PLURALI = {cucchiaio:'cucchiai',cucchiaino:'cucchiaini',bicchiere:'bicchieri',bicchierino:'bicchierini',goccia:'gocce',tazza:'tazze',tazzina:'tazzine',spicchio:'spicchi',fetta:'fette',foglia:'foglie',rametto:'rametti',ciuffo:'ciuffi',mazzetto:'mazzetti',grammo:'grammi',chilo:'chili',etto:'etti',litro:'litri',pezzo:'pezzi',costa:'coste',scatola:'scatole',barattolo:'barattoli',bustina:'bustine',cubetto:'cubetti',panetto:'panetti',vasetto:'vasetti',mestolo:'mestoli',manciata:'manciate',noce:'noci',pizzico:'pizzichi',pugno:'pugni',uovo:'uova',tuorlo:'tuorli',albume:'albumi',patata:'patate',carota:'carote',cipolla:'cipolle',zucchina:'zucchine',melanzana:'melanzane',pomodoro:'pomodori',limone:'limoni',arancia:'arance',mela:'mele',pera:'pere',peperone:'peperoni',cetriolino:'cetriolini',banana:'banane',filetto:'filetti',acciuga:'acciughe',salsiccia:'salsicce',fungo:'funghi',carciofo:'carciofi',cipollotto:'cipollotti',scalogno:'scalogni',gambero:'gamberi',fagiolo:'fagioli'};
 const PLUR_INV = {}; Object.keys(PLURALI).forEach(k => { PLUR_INV[PLURALI[k]] = k; });
 
 function adattaPlurale(parola, singolare) {
@@ -219,6 +224,47 @@ function nomeScalato(ing, r) {
   if (!r.scalata || r.haUnita) return ing.nome;
   if (/^\S+$/.test(ing.nome)) return adattaPlurale(ing.nome, r.n <= 1);
   return ing.nome;
+}
+
+// ── Unità di misura scelte da elenco ─────────────────────────────────────────
+const UNITA_GRUPPI = [
+  ['Peso e volume', ['g', 'kg', 'ml', 'cl', 'dl', 'l']],
+  ['Misure da cucina', ['cucchiaio', 'cucchiaino', 'tazza', 'tazzina', 'bicchiere', 'mestolo', 'noce', 'goccia', 'pizzico', 'manciata']],
+  ['A pezzi', ['spicchio', 'fetta', 'foglia', 'rametto', 'ciuffo', 'bustina', 'pezzo']],
+  ['Altro', ['q.b.']]
+];
+const UNITA_TUTTE = {}; UNITA_GRUPPI.forEach(g => g[1].forEach(u => { UNITA_TUTTE[u] = 1; }));
+function chiaveUnita(w) {
+  w = String(w || '').toLowerCase();
+  if (ha(METRICHE, w)) return METRICHE[w];
+  if (ha(UNITA_TUTTE, w)) return w;
+  if (ha(PLUR_INV, w) && ha(UNITA_TUTTE, PLUR_INV[w])) return PLUR_INV[w];
+  if (w === 'qb' || w === 'q.b') return 'q.b.';
+  return null;
+}
+// "2 cucchiai" -> {q:'2', u:'cucchiaio'}; se non è sicuro resta tutto nel testo libero
+function dividiQta(testo) {
+  const t = String(testo || '').trim();
+  if (!t) return { q: '', u: '' };
+  const m = t.match(/^(.*?)\s*([a-zà-ÿ][a-zà-ÿ.]*)$/i);
+  if (!m) return { q: t, u: '' };
+  const u = chiaveUnita(m[2]);
+  if (!u) return { q: t, u: '' };
+  const pre = m[1].trim();
+  if (pre) { const p = leggiQta(pre + ' x'); if (!p || p.resto !== 'x') return { q: t, u: '' }; }
+  return { q: pre, u };
+}
+function componiQta(q, u) {
+  q = String(q || '').trim();
+  if (!u) return q;
+  if (u === 'q.b.') return 'q.b.';
+  let label = u;
+  if (!ha(METRICHE, u)) {
+    const p = leggiQta(q + ' x');
+    const top = p ? (p.n2 != null ? p.n2 : p.n) : null;
+    if (top != null && top > 1 && ha(PLURALI, u)) label = PLURALI[u];
+  }
+  return q ? q + ' ' + label : label;
 }
 
 // ── Testo di condivisione (WhatsApp) e lettura inversa ───────────────────────
@@ -618,7 +664,7 @@ function leggiForm() {
   const ing = [...righeEl.querySelectorAll('.riga')].map(rg => {
     const comb = rg.querySelector('.n').value.trim();
     const k = comb.indexOf(',');
-    return { qta: rg.querySelector('.q').value.trim(), nome: (k >= 0 ? comb.slice(0, k) : comb).trim(),
+    return { qta: componiQta(rg.querySelector('.q').value, rg.dataset.unita), nome: (k >= 0 ? comb.slice(0, k) : comb).trim(),
       nota: k >= 0 ? comb.slice(k + 1).trim() : '', fisso: rg.dataset.fisso === '1' };
   }).filter(i => i.nome || i.qta);
   return { titolo: g('f-titolo').value.trim(), porzioni: Math.max(1, Math.min(99, parseInt(g('f-porz').value, 10) || 1)),
@@ -636,7 +682,7 @@ function vistaModifica(r, extra) {
   fotoForm = null;
   const vista = document.getElementById('vista');
   righeEl = h('div');
-  const leg = h('div', { class: 'leg', text: '⇅ scala con le porzioni · 🔒 fissa (tocca per cambiare) · – non riconosciuta: resta com’è' });
+  const leg = h('div', { class: 'leg', text: '🔓 si adatta alle porzioni · 🔒 quantità fissa (tocca il lucchetto per cambiare) · lucchetto sbiadito: non adattabile, resta com’è' });
   const ta = (id, val, ph) => { const t = h('textarea', { class: 'in', id, placeholder: ph, value: val }); t.addEventListener('input', () => autosize(t)); return t; };
   const prep = ta('f-prep', base.preparazione, 'Come si prepara…');
   const note = ta('f-note', base.note, 'I tuoi memo su questa ricetta');
@@ -662,7 +708,7 @@ function vistaModifica(r, extra) {
       h('button', { class: 'pb', type: 'button', 'aria-label': 'Meno', onclick: () => cambiaPorzForm(-1) }, '−'),
       h('input', { class: 'in', id: 'f-porz', type: 'number', inputmode: 'numeric', min: '1', max: '99', value: String(base.porzioni), style: 'width:84px;text-align:center;font-size:1.3rem;font-weight:700' }),
       h('button', { class: 'pb', type: 'button', 'aria-label': 'Più', onclick: () => cambiaPorzForm(1) }, '+')),
-    h('label', { class: 'c', text: 'Ingredienti (quantità · nome, nota)' }),
+    h('label', { class: 'c', text: 'Ingredienti' }),
     righeEl, leg,
     h('button', { class: 'tbtn', style: 'margin-top:8px', onclick: () => { aggiungiRiga(null, true); } }, '+ Ingrediente'),
     h('label', { class: 'c', for: 'f-prep', text: 'Preparazione' }), prep,
@@ -684,21 +730,40 @@ function cambiaPorzForm(d) {
   const i = document.getElementById('f-porz');
   i.value = String(Math.max(1, Math.min(99, (parseInt(i.value, 10) || 1) + d)));
 }
+function scegliUnita(corrente, quando) {
+  const gruppi = UNITA_GRUPPI.map(g => [h('h3', { text: g[0] }),
+    h('div', { class: 'ugrid' }, g[1].map(u => h('button', { class: 'ub' + (u === corrente ? ' sel' : ''), type: 'button',
+      onclick: () => { chiudiSheet(); quando(u); } }, u)))]);
+  apriSheet(h('h2', { text: 'Unità di misura' }),
+    h('div', { class: 'ugrid' }, h('button', { class: 'ub' + (!corrente ? ' sel' : ''), type: 'button',
+      onclick: () => { chiudiSheet(); quando(''); } }, 'nessuna (es. uova)')),
+    ...gruppi.flat());
+}
 function aggiungiRiga(i, focus) {
   i = i || { qta: '', nome: '', nota: '', fisso: false };
   const rg = h('div', { class: 'riga' });
   rg.dataset.fisso = i.fisso ? '1' : '0';
-  const q = h('input', { class: 'in q', value: i.qta, placeholder: 'Quantità', autocapitalize: 'none', enterkeyhint: 'next' });
+  const dv = dividiQta(i.qta);
+  rg.dataset.unita = dv.u;
+  const q = h('input', { class: 'in q', value: dv.q, placeholder: 'Q.tà', autocapitalize: 'none', enterkeyhint: 'next' });
   const n = h('input', { class: 'in n', value: i.nome + (i.nota ? ', ' + i.nota : ''), placeholder: 'Ingrediente, nota', enterkeyhint: 'next' });
-  const ind = h('button', { class: 'ind', type: 'button', 'aria-label': 'Scala o fissa', onclick: () => {
-    if (ind.classList.contains('no') || ind.classList.contains('v')) return;
+  const ub = h('button', { class: 'ubtn', type: 'button', 'aria-label': 'Unità di misura', onclick: () => {
+    scegliUnita(rg.dataset.unita, u => { rg.dataset.unita = u; agg(); }); } });
+  const ind = h('button', { class: 'ind', type: 'button', 'aria-label': 'Adatta o blocca la quantità', onclick: () => {
+    if (ind.classList.contains('v')) return;
+    if (ind.classList.contains('no')) { toast('Questa quantità non si può adattare: resta com’è'); return; }
     rg.dataset.fisso = rg.dataset.fisso === '1' ? '0' : '1'; agg();
+    toast(rg.dataset.fisso === '1' ? 'Quantità bloccata: non cambia con le porzioni' : 'Si adatta alle porzioni');
   } });
   function agg() {
-    const vuota = !q.value.trim();
-    const ok = !vuota && leggiQta(q.value);
+    const u = rg.dataset.unita;
+    ub.textContent = (u || 'unità') + ' ▾';
+    ub.className = 'ubtn' + (u ? ' sel' : '');
+    const comb = componiQta(q.value, u);
+    const vuota = !comb;
+    const ok = !vuota && leggiQta(comb);
     ind.className = 'ind' + (vuota ? ' v' : (!ok ? ' no' : ''));
-    ind.textContent = vuota ? '' : (!ok ? '–' : (rg.dataset.fisso === '1' ? '🔒' : '⇅'));
+    ind.textContent = vuota ? '' : (!ok || rg.dataset.fisso === '1' ? '🔒' : '🔓');
   }
   q.addEventListener('input', agg);
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); n.focus(); } });
@@ -709,10 +774,10 @@ function aggiungiRiga(i, focus) {
     if (next) next.querySelector('.q').focus(); else aggiungiRiga(null, true);
   });
   const del = h('button', { class: 'del', type: 'button', 'aria-label': 'Togli ingrediente', onclick: () => {
-    if (righeEl.children.length === 1) { q.value = ''; n.value = ''; rg.dataset.fisso = '0'; agg(); return; }
+    if (righeEl.children.length === 1) { q.value = ''; n.value = ''; rg.dataset.fisso = '0'; rg.dataset.unita = ''; agg(); return; }
     rg.remove();
   } }, '✕');
-  rg.append(q, n, ind, del);
+  rg.append(h('div', { class: 'r1' }, q, ub, ind, del), n);
   righeEl.append(rg); agg();
   if (focus) q.focus();
 }
