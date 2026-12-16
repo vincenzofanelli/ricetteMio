@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ricettario</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c8452f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ricettario">
+<style>
+:root{--acc:#c8452f;--acc-bg:#fbe9e5;--bg:#faf6f0;--card:#fff;--fg:#2b2622;--fg2:#7a7068;--line:#ece4da;--warn-bg:#fff8d6;--warn-bd:#e6c84a;--warn-fg:#8a6800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+input,textarea{font:inherit;font-size:16px;color:var(--fg)}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+#top h1{flex:1;margin:0;font-size:1.25rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.tbtn.acc{color:var(--acc);border-color:var(--acc)}
+.tbtn.prim{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.tbtn.danger{color:#b3261e;border-color:#f0c4c0}
+main{padding:12px 14px;max-width:720px;margin:0 auto}
+.cerca{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px}
+.banner{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;font-size:.88rem}
+.banner.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-fg)}
+.banner span{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.card .t{font-weight:600}
+.card .s{font-size:.82rem;color:var(--fg2)}
+.card .ic{margin-left:auto;color:var(--fg2)}
+.vuoto{text-align:center;color:var(--fg2);padding:40px 10px}
+#fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;font-size:2rem;line-height:1;border:none;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;z-index:6}
+#barra{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:6}
+#btn-update{width:100%;padding:10px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:.92rem;cursor:pointer}
+/* dettaglio */
+.titolo{font-size:1.5rem;font-weight:700;margin:6px 0 10px}
+.sez{font-size:1.15rem;font-weight:700;margin:18px 0 6px}
+.porz{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.porz .l{flex:1;color:var(--fg2)}
+.porz .n{font-size:1.9rem;font-weight:700;min-width:44px;text-align:center}
+.pb{width:38px;height:38px;border-radius:50%;border:none;background:var(--acc-bg);color:var(--acc);font-size:1.4rem;font-weight:700;cursor:pointer}
+.reset{font-size:.8rem;color:var(--acc);background:none;border:none;text-decoration:underline;cursor:pointer;padding:0}
+.ing{display:grid;grid-template-columns:36% 1fr;border-bottom:1px solid var(--line);padding:11px 0}
+.ing .q{font-weight:700;padding-right:8px}
+.ing .n small{display:block;color:var(--fg2);font-size:.82rem}
+.ing .q sup{color:var(--fg2);font-weight:400}
+.leg{font-size:.78rem;color:var(--fg2);margin-top:6px}
+.prep{white-space:pre-wrap;word-wrap:break-word}
+.nota{background:var(--warn-bg);border:1px solid var(--warn-bd);border-radius:12px;padding:10px 12px;white-space:pre-wrap;word-wrap:break-word}
+.foto{width:100%;border-radius:12px;display:block;margin-top:6px;cursor:zoom-in}
+.azioni{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+/* modifica */
+label.c{display:block;font-size:.85rem;color:var(--fg2);margin:14px 0 4px}
+.in{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea.in{min-height:90px;resize:none;overflow:hidden}
+.riga{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+.riga .q{flex:0 0 41%}
+.riga .n{flex:1;min-width:0}
+.ind{flex:0 0 26px;height:38px;border:none;background:none;font-size:1.05rem;color:var(--acc);cursor:pointer;padding:0}
+.ind.no{color:var(--fg2)}
+.ind.v{visibility:hidden}
+.del{flex:0 0 26px;height:38px;border:none;background:none;color:#b3261e;font-size:1.2rem;cursor:pointer;padding:0}
+.rimosso{color:var(--fg2);font-size:.85rem}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 10px;font-size:1.1rem}
+.sheet .tbtn{display:block;width:100%;margin-bottom:8px;text-align:center;padding:12px}
+.sheet pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap;word-wrap:break-word;font:inherit;font-size:.88rem;max-height:34vh;overflow:auto}
+.sheet .piccolo{font-size:.82rem;color:var(--fg2);margin:6px 0 10px}
+.zoom{position:fixed;inset:0;background:#000;z-index:30;overflow:auto}
+.zoom img{width:100%;display:block}
+.zoom button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:31}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<main id="vista"></main>
+<button id="fab" aria-label="Nuova ricetta" style="display:none">+</button>
+<div id="barra"><button id="btn-update" type="button">Aggiornamenti</button></div>
+<div id="toast"></div>
+<noscript>Serve JavaScript.</noscript>
+
+<script>
+// ═════════════════════════════════════════════════════════════════════════════
+// LOGICA PURA (testata a parte): quantità, scalatura, testo di condivisione
+// ═════════════════════════════════════════════════════════════════════════════
+//<LOGICA>
+const ha = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const NUM_UNITA = {uno:1,un:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9};
+const NUM_BASE = Object.assign({zero:0,dieci:10,undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,diciassette:17,diciotto:18,diciannove:19,venti:20,trenta:30,quaranta:40,cinquanta:50,sessanta:60,settanta:70,ottanta:80,novanta:90,cento:100,mille:1000}, NUM_UNITA);
+const DECINE = [['venti',20],['trenta',30],['quaranta',40],['cinquanta',50],['sessanta',60],['settanta',70],['ottanta',80],['novanta',90]];
+const FRAZ = {'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
+const RE_FISSA = /(^|[^a-zà-ÿ])(q\.?\s?b\.?|quanto basta|a piacere|un po'|un po\b|poco|pochi|poca|qualche|pizzic\w*|presa|prese|giusto|necessari\w*|abbondante)(?![a-zà-ÿ])/i;
+
+function senzaAccenti(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+function numDaParola(parola) {
+  const w = senzaAccenti(String(parola).toLowerCase());
+  if (ha(NUM_BASE, w)) return NUM_BASE[w];
+  let m = w.match(/^(.+)mila$/);
+  if (m) { const n = numDaParola(m[1]); return n == null ? null : n * 1000; }
+  m = w.match(/^(due|tre|quattro|cinque|sei|sette|otto|nove)?cento(.*)$/);
+  if (m) {
+    const c = (m[1] ? NUM_UNITA[m[1]] : 1) * 100;
+    if (!m[2]) return c;
+    const r = numDaParola(m[2]);
+    return r == null ? null : c + r;
+  }
+  for (const [t, v] of DECINE) {
+    if (w.startsWith(t)) { const r = w.slice(t.length); if (ha(NUM_UNITA, r) && r !== 'un' && r !== 'una') return v + NUM_UNITA[r]; }
+    const stem = t.slice(0, -1);
+    if (w.startsWith(stem)) { const r = w.slice(stem.length); if (r === 'uno' || r === 'otto') return v + NUM_UNITA[r]; }
+  }
+  return null;
+}
+
+// Legge una quantità scritta a mano. Ritorna {n, n2, resto} oppure null se non
+// è sicuro di capirla (in quel caso la quantità resta com'è, mai scalata a caso).
+function leggiQta(testo) {
+  const t = String(testo || '').trim();
+  if (!t || RE_FISSA.test(t)) return null;
+  const num = s => parseFloat(s.replace(',', '.'));
+  let m, n, n2 = null, resto;
+  if ((m = t.match(/^(\d+)\s+(\d+)\/(\d+)(?!\d)\s*(.*)$/))) { n = +m[1] + m[2] / m[3]; resto = m[4]; }
+  else if ((m = t.match(/^(\d+)\/(\d+)(?!\d)\s*(.*)$/))) { n = m[1] / m[2]; resto = m[3]; }
+  else if ((m = t.match(/^(\d{1,3}(?:\.\d{3})+)(?![\d,])\s*(.*)$/))) { n = parseFloat(m[1].replace(/\./g, '')); resto = m[2]; }
+  else if ((m = t.match(/^(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)(?!\d)\s*(.*)$/))) { n = num(m[1]); n2 = num(m[2]); resto = m[3]; }
+  else if ((m = t.match(/^(\d+)?\s*([½¼¾⅓⅔⅛])\s*(.*)$/))) { n = (m[1] ? +m[1] : 0) + FRAZ[m[2]]; resto = m[3]; }
+  else if ((m = t.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/))) { n = num(m[1]); resto = m[2]; }
+  else if ((m = t.match(/^(un|uno|una|due|tre|quattro)\s+(quarto|quarti|terzo|terzi|ottavo|ottavi)(?![a-zà-ÿ])\s*(.*)$/i))) {
+    const den = {quarto:4,quarti:4,terzo:3,terzi:3,ottavo:8,ottavi:8}[m[2].toLowerCase()];
+    n = numDaParola(m[1]) / den; resto = m[3];
+  }
+  else if ((m = t.match(/^(mezzo|mezza|mezzi|mezze)(?![a-zà-ÿ])\s*(.*)$/i))) { n = .5; resto = m[2]; }
+  else if ((m = t.match(/^([a-zà-ÿ]+)(?![a-zà-ÿ'])\s*(.*)$/i)) && numDaParola(m[1]) != null) { n = numDaParola(m[1]); resto = m[2]; }
+  else return null;
+
+  const em = resto.match(/^e\s+(mezzo|mezza)(?![a-zà-ÿ])\s*(.*)$/i);   // "due e mezzo"
+  if (em) { n += .5; resto = em[2]; }
+  // se nel resto c'è ancora qualcosa di numerico ("un chilo e mezzo", "1 kg e 200 g") non si scala
+  if (/\d/.test(resto) || /(^|\s)e\s+(un|una|uno|mezz|due|tre|quattro|cinque|sei)/i.test(resto) ||
+      /(mezz[oaie]|quart[oi]|terz[oi])(?![a-zà-ÿ])/i.test(resto)) return null;
+  if (!isFinite(n) || n <= 0 || (n2 != null && (!isFinite(n2) || n2 <= 0))) return null;
+  return { n, n2, resto: resto.trim() };
+}
+
+const METRICHE = {g:'g',gr:'g',grammo:'g',grammi:'g',kg:'kg',chilo:'kg',chili:'kg',chilogrammo:'kg',chilogrammi:'kg',ml:'ml',millilitro:'ml',millilitri:'ml',l:'l',lt:'l',litro:'l',litri:'l',cl:'cl',dl:'dl'};
+const PLURALI = {cucchiaio:'cucchiai',cucchiaino:'cucchiaini',bicchiere:'bicchieri',bicchierino:'bicchierini',goccia:'gocce',tazza:'tazze',tazzina:'tazzine',spicchio:'spicchi',fetta:'fette',foglia:'foglie',rametto:'rametti',ciuffo:'ciuffi',mazzetto:'mazzetti',grammo:'grammi',chilo:'chili',etto:'etti',litro:'litri',pezzo:'pezzi',costa:'coste',scatola:'scatole',barattolo:'barattoli',bustina:'bustine',cubetto:'cubetti',panetto:'panetti',vasetto:'vasetti',mestolo:'mestoli',manciata:'manciate',noce:'noci',pugno:'pugni',uovo:'uova',tuorlo:'tuorli',albume:'albumi',patata:'patate',carota:'carote',cipolla:'cipolle',zucchina:'zucchine',melanzana:'melanzane',pomodoro:'pomodori',limone:'limoni',arancia:'arance',mela:'mele',pera:'pere',peperone:'peperoni',cetriolino:'cetriolini',banana:'banane',filetto:'filetti',acciuga:'acciughe',salsiccia:'salsicce',fungo:'funghi',carciofo:'carciofi',cipollotto:'cipollotti',scalogno:'scalogni',gambero:'gamberi',fagiolo:'fagioli'};
+const PLUR_INV = {}; Object.keys(PLURALI).forEach(k => { PLUR_INV[PLURALI[k]] = k; });
+
+function adattaPlurale(parola, singolare) {
+  const k = parola.toLowerCase();
+  const t = singolare ? PLUR_INV : PLURALI;
+  if (!ha(t, k)) return parola;
+  const r = t[k];
+  return parola[0] !== parola[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r;
+}
+
+const GLIFI = [[0,''],[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[1/2,'½'],[2/3,'⅔'],[3/4,'¾'],[7/8,'⅞'],[1,'']];
+function virgola(x) { return String(x).replace('.', ','); }
+function fmtNum(n, metrica, unita) {
+  if (metrica) {
+    const u = unita && ha(METRICHE, unita.toLowerCase()) ? METRICHE[unita.toLowerCase()] : '';
+    if (u === 'kg' || u === 'l') return virgola(Math.round(n * 100) / 100 || 0.01);   // 1,25 kg, non 1,3
+    if (n >= 10) return virgola(Math.round(n));
+    return virgola(Math.round(n * 10) / 10 || 0.1);
+  }
+  if (n >= 10) return String(Math.round(n));
+  let w = Math.floor(n), best = GLIFI[0];
+  const fr = n - w;
+  for (const g of GLIFI) if (Math.abs(g[0] - fr) < Math.abs(best[0] - fr)) best = g;
+  if (best[0] === 1) { w += 1; best = GLIFI[0]; }
+  if (w === 0 && !best[1]) return '⅛';
+  return (w > 0 ? String(w) : '') + best[1];
+}
+
+function scalaQta(p, f) {
+  let n = p.n * f, n2 = p.n2 != null ? p.n2 * f : null;
+  const parole = p.resto.split(/\s+/).filter(Boolean);
+  const unita = parole[0] || '';
+  const coda = parole.slice(1).join(' ');
+  const canon = unita && ha(METRICHE, unita.toLowerCase()) ? METRICHE[unita.toLowerCase()] : null;
+  let unitaOut = unita;
+  if (canon) {
+    const mx = n2 != null ? Math.max(n, n2) : n;
+    const conv = (fattore, nuova) => { n *= fattore; if (n2 != null) n2 *= fattore; unitaOut = nuova; };
+    if (canon === 'g' && mx >= 1000) conv(1 / 1000, 'kg');
+    else if (canon === 'kg' && mx < 1) conv(1000, 'g');
+    else if (canon === 'ml' && mx >= 1000) conv(1 / 1000, 'l');
+    else if (canon === 'l' && mx < 1) conv(1000, 'ml');
+  }
+  const metrica = !!canon;
+  const top = n2 != null ? n2 : n;
+  const numTxt = n2 != null ? fmtNum(n, metrica, unitaOut) + '–' + fmtNum(n2, metrica, unitaOut) : fmtNum(n, metrica, unitaOut);
+  if (unitaOut) unitaOut = adattaPlurale(unitaOut, top <= 1);
+  return { testo: numTxt + (unitaOut ? ' ' + unitaOut : '') + (coda ? ' ' + coda : ''), n: top, haUnita: !!unita };
+}
+
+// Quantità da mostrare per il fattore f (porzioniViste / porzioniBase).
+function qtaScalata(ing, f) {
+  const orig = { testo: ing.qta || '', n: null, haUnita: true, scalata: false, avviso: false };
+  if (!ing.qta || ing.fisso || f === 1) return orig;
+  const p = leggiQta(ing.qta);
+  if (!p) { orig.avviso = /\d/.test(ing.qta); return orig; }
+  const r = scalaQta(p, f);
+  return { testo: r.testo, n: r.n, haUnita: r.haUnita, scalata: true, avviso: false };
+}
+function nomeScalato(ing, r) {
+  if (!r.scalata || r.haUnita) return ing.nome;
+  if (/^\S+$/.test(ing.nome)) return adattaPlurale(ing.nome, r.n <= 1);
+  return ing.nome;
+}
+
+// ── Testo di condivisione (WhatsApp) e lettura inversa ───────────────────────
+function testoCondivisione(r, conNote) {
+  const L = ['🍽️ ' + r.titolo, 'Per ' + r.porzioni + (r.porzioni === 1 ? ' persona' : ' persone'), '', 'INGREDIENTI'];
+  r.ingredienti.forEach(i => L.push('• ' + (i.qta ? i.qta + ' ' : '') + '– ' + i.nome + (i.nota ? ', ' + i.nota : '')));
+  if (r.preparazione) { L.push('', 'PREPARAZIONE', r.preparazione); }
+  if (conNote && r.note) { L.push('', 'NOTE', r.note); }
+  return L.join('\n');
+}
+
+function leggiRigaIngrediente(riga) {
+  const s = riga.replace(/^\s*(?:[•·*▪●○\-–—]\s+|\d+[.)]\s+)?/, '').trim();
+  if (!s) return null;
+  let qta = '', resto = s, m;
+  const i = s.indexOf(' – ');
+  if (s.startsWith('– ')) resto = s.slice(2).trim();
+  else if (i >= 0) { qta = s.slice(0, i).trim(); resto = s.slice(i + 3).trim(); }
+  else if ((m = s.match(/^(\d[\d.,\/]*(?:\s*(?:g|gr|kg|ml|l|cl|dl)(?![a-zà-ÿ]))?)\s+(.+)$/i))) { qta = m[1].trim(); resto = m[2].trim(); }
+  const k = resto.indexOf(',');
+  const nome = (k >= 0 ? resto.slice(0, k) : resto).trim();
+  const nota = k >= 0 ? resto.slice(k + 1).trim() : '';
+  if (!nome) return null;
+  return { qta, nome, nota, fisso: false };
+}
+
+function leggiTestoRicetta(testo) {
+  const righe = String(testo || '').replace(/\r/g, '').split('\n');
+  if (righe.length) {
+    righe[0] = righe[0]
+      .replace(/^\s*\[[^\]]{4,40}\]\s*[^:]{1,40}:\s*/, '')
+      .replace(/^\s*\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}[:.]\d{2}\s+-\s+[^:]{1,40}:\s*/, '');
+  }
+  const RE_SEZ = /^\s*(INGREDIENTI|PREPARAZIONE|PROCEDIMENTO|NOTE|LE MIE NOTE)\s*:?\s*$/i;
+  const sez = { testa: [], ing: [], prep: [], note: [] };
+  let cur = 'testa', trovati = 0;
+  for (const riga of righe) {
+    const m = riga.match(RE_SEZ);
+    if (m) {
+      const s = m[1].toUpperCase();
+      cur = s === 'INGREDIENTI' ? 'ing' : (s === 'PREPARAZIONE' || s === 'PROCEDIMENTO') ? 'prep' : 'note';
+      trovati++; continue;
+    }
+    sez[cur].push(riga);
+  }
+  if (!trovati || (!sez.ing.some(x => x.trim()) && !sez.prep.some(x => x.trim()))) return null;
+  let titolo = '', porzioni = 4;
+  for (const riga of sez.testa) {
+    const mp = riga.match(/(\d{1,2})\s*person/i);
+    if (mp) { porzioni = Math.max(1, Math.min(99, +mp[1])); continue; }
+    if (!titolo && riga.trim()) titolo = riga.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  }
+  const blocco = a => a.join('\n').replace(/^\s*\n/, '').replace(/\s+$/, '');
+  return normalizzaRicetta({
+    titolo, porzioni,
+    ingredienti: sez.ing.map(leggiRigaIngrediente).filter(Boolean),
+    preparazione: blocco(sez.prep), note: blocco(sez.note)
+  });
+}
+
+function uid() {
+  return (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+function normalizzaRicetta(r) {
+  r = r || {};
+  const s = (v, max) => (typeof v === 'string' ? v : '').slice(0, max);
+  const p = Math.round(Number(r.porzioni));
+  return {
+    id: s(r.id, 80) || uid(),
+    titolo: s(r.titolo, 200).trim(),
+    porzioni: isFinite(p) ? Math.max(1, Math.min(99, p)) : 4,
+    ingredienti: (Array.isArray(r.ingredienti) ? r.ingredienti : []).slice(0, 300).map(i => ({
+      qta: s(i && i.qta, 80).trim(), nome: s(i && i.nome, 200).trim(), nota: s(i && i.nota, 200).trim(), fisso: !!(i && i.fisso)
+    })).filter(i => i.nome),
+    preparazione: s(r.preparazione, 20000),
+    note: s(r.note, 10000),
+    foto: !!r.foto,
+    creata: Number(r.creata) || Date.now(),
+    modificata: Number(r.modificata) || Date.now()
+  };
+}
+//</LOGICA>
+
+// ═════════════════════════════════════════════════════════════════════════════
+// SALVATAGGIO
+// ═════════════════════════════════════════════════════════════════════════════
+const LS_DATI = 'ricettario_dati';
+const LS_BAK = 'ricettario_dati_bak';          // copia della versione precedente, prima di ogni scrittura
+const LS_ULTIMO_BACKUP = 'ricettario_ultimo_backup';
+const FOTO_DB = 'ricettario-foto', FOTO_ST = 'foto';
+
+function leggiRaw(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function caricaDati() {
+  let d = leggiRaw(LS_DATI);
+  if (!d || !Array.isArray(d.ricette)) {
+    const b = leggiRaw(LS_BAK);
+    if (b && Array.isArray(b.ricette) && localStorage.getItem(LS_DATI)) {
+      d = b;
+      try { localStorage.setItem(LS_DATI, JSON.stringify(b)); } catch (e) {}       // ripara il principale
+      setTimeout(() => toast('Dati ripristinati dalla copia precedente'), 600);
+    }
+  }
+  if (!d || !Array.isArray(d.ricette)) d = { versione: 1, ricette: [] };
+  d.versione = 1;
+  d.ricette = d.ricette.map(normalizzaRicetta);
+  return d;
+}
+function salvaDati() {
+  try {
+    try {
+      const prev = localStorage.getItem(LS_DATI);
+      if (prev && Array.isArray(JSON.parse(prev).ricette)) localStorage.setItem(LS_BAK, prev);   // mai copiare dati rotti sulla copia buona
+    } catch (e) {}
+    localStorage.setItem(LS_DATI, JSON.stringify(DATI));
+    return true;
+  } catch (e) {
+    toast('Salvataggio non riuscito: spazio esaurito?');
+    return false;
+  }
+}
+let DATI = caricaDati();
+const trova = id => DATI.ricette.find(r => r.id === id);
+
+// ── Foto (IndexedDB) ─────────────────────────────────────────────────────────
+function dbFoto() {
+  return new Promise((res, rej) => {
+    const rq = indexedDB.open(FOTO_DB, 1);
+    rq.onupgradeneeded = () => { if (!rq.result.objectStoreNames.contains(FOTO_ST)) rq.result.createObjectStore(FOTO_ST, { keyPath: 'id' }); };
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => rej(rq.error);
+  });
+}
+async function fotoOp(modo, fn) {
+  const db = await dbFoto();
+  try {
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(FOTO_ST, modo);
+      const rq = fn(tx.objectStore(FOTO_ST));
+      tx.oncomplete = () => res(rq ? rq.result : undefined);
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error);
+    });
+  } finally { db.close(); }
+}
+const fotoSalva = (id, url) => fotoOp('readwrite', s => s.put({ id, url }));
+const fotoLeggi = id => fotoOp('readonly', s => s.get(id)).then(r => (r ? r.url : null));
+const fotoElimina = id => fotoOp('readwrite', s => s.delete(id));
+const fotoTutte = () => fotoOp('readonly', s => s.getAll());
+
+function ridimensionaFoto(file, max = 1600) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('immagine non leggibile')); };
+    img.src = url;
+  });
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// UTILITÀ UI
+// ═════════════════════════════════════════════════════════════════════════════
+function h(tag, a, ...kids) {
+  const e = document.createElement(tag);
+  if (a) for (const k in a) {
+    const v = a[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'value') e.value = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+function riempi(el, ...kids) {
+  el.replaceChildren(...kids.flat(Infinity).filter(c => c != null && c !== false).map(c => c.nodeType ? c : document.createTextNode(String(c))));
+}
+let _toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(_toastT); _toastT = setTimeout(() => { t.style.opacity = '0'; }, 3200);
+}
+function autosize(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
+const oggiISO = () => new Date().toISOString().slice(0, 10);
+function fmtData(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2, '0');
+  return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+}
+function scaricaFile(contenuto, nome) {
+  const url = URL.createObjectURL(new Blob([contenuto], { type: 'application/json' }));
+  const a = h('a', { href: url, download: nome });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function apriSheet(...contenuto) {
+  chiudiSheet();
+  const bg = h('div', { class: 'sheet-bg', id: 'sheet', onclick: e => { if (e.target === bg) chiudiSheet(); } }, h('div', { class: 'sheet' }, contenuto));
+  document.body.append(bg);
+}
+function chiudiSheet() { const s = document.getElementById('sheet'); if (s) s.remove(); }
+
+// ═════════════════════════════════════════════════════════════════════════════
+// NAVIGAZIONE
+// ═════════════════════════════════════════════════════════════════════════════
+let VISTA = { v: 'lista', id: null, extra: null };
+let porzVista = 4;
+let formSnap = null;     // fotografia del modulo all'apertura, per sapere se ci sono modifiche
+let fotoForm = null;     // null = invariata, '' = rimossa, 'data:...' = nuova
+let _esciOk = false;
+
+function vai(v, id, extra) { history.pushState({ v, id }, ''); mostra(v, id, extra); }
+function indietro() { history.back(); }
+window.addEventListener('popstate', e => {
+  const s = e.state || { v: 'lista', id: null };
+  if (VISTA.v === 'modifica' && !_esciOk && formSporco()) {
+    if (!confirm('Uscire senza salvare le modifiche?')) { history.pushState({ v: 'modifica', id: VISTA.id }, ''); return; }
+  }
+  _esciOk = false;
+  mostra(s.v, s.id);
+});
+function mostra(v, id, extra) {
+  chiudiSheet();
+  VISTA = { v, id: id || null, extra: extra || null };
+  const r = id ? trova(id) : null;
+  if (v === 'dettaglio' && !r) VISTA = { v: 'lista', id: null, extra: null };
+  document.getElementById('fab').style.display = VISTA.v === 'lista' ? '' : 'none';
+  if (VISTA.v === 'lista') vistaLista();
+  else if (VISTA.v === 'dettaglio') { porzVista = r.porzioni; vistaDettaglio(r); }
+  else vistaModifica(r, VISTA.extra);
+  window.scrollTo(0, 0);
+}
+function intestazione(titolo, ...bottoni) {
+  const top = document.getElementById('top');
+  top.replaceChildren(...[
+    VISTA.v !== 'lista' ? h('button', { class: 'tbtn', 'aria-label': 'Indietro', onclick: indietro }, '←') : null,
+    h('h1', { text: titolo }), ...bottoni].filter(Boolean));
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// LISTA
+// ═════════════════════════════════════════════════════════════════════════════
+let filtro = '';
+function vistaLista() {
+  intestazione('Ricettario',
+    h('button', { class: 'tbtn acc', onclick: apriIncolla }, 'Incolla ricetta'),
+    h('button', { class: 'tbtn', onclick: apriBackup }, 'Backup'));
+  const vista = document.getElementById('vista');
+  const cerca = h('input', { class: 'cerca', type: 'search', placeholder: 'Cerca titolo o ingrediente', value: filtro,
+    oninput: () => { filtro = cerca.value; disegna(); } });
+  const lista = h('div');
+  vista.replaceChildren(cerca, bannerBackup(), lista);
+  function disegna() {
+    const q = filtro.trim().toLowerCase();
+    const rs = DATI.ricette.filter(r => !q || r.titolo.toLowerCase().includes(q) || r.ingredienti.some(i => i.nome.toLowerCase().includes(q)))
+      .sort((a, b) => a.titolo.localeCompare(b.titolo, 'it'));
+    lista.replaceChildren();
+    if (!rs.length) { lista.append(h('div', { class: 'vuoto', text: DATI.ricette.length ? 'Nessuna ricetta trovata.' : 'Nessuna ricetta. Tocca + per aggiungerne una.' })); return; }
+    rs.forEach(r => lista.append(h('div', { class: 'card', onclick: () => vai('dettaglio', r.id) },
+      h('div', null, h('div', { class: 't', text: r.titolo }),
+        h('div', { class: 's', text: 'Per ' + r.porzioni + ' · ' + r.ingredienti.length + ' ingredienti' })),
+      r.foto ? h('span', { class: 'ic', text: '📷' }) : null)));
+  }
+  disegna();
+}
+function ultimoBackupTs() { try { return parseInt(localStorage.getItem(LS_ULTIMO_BACKUP) || '0', 10) || 0; } catch (e) { return 0; } }
+function bannerBackup() {
+  if (!DATI.ricette.length) return h('div');
+  const ts = ultimoBackupTs();
+  const vecchio = !ts || (Date.now() - ts) > 7 * 86400000;
+  return h('div', { class: 'banner' + (vecchio ? ' warn' : '') },
+    h('span', { text: ts ? 'Ultimo backup: ' + fmtData(ts) : 'Ultimo backup: mai' }),
+    h('button', { class: 'tbtn', onclick: inviaBackup }, 'Fai backup'));
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// DETTAGLIO
+// ═════════════════════════════════════════════════════════════════════════════
+function vistaDettaglio(r) {
+  intestazione('Ricetta');
+  const vista = document.getElementById('vista');
+  const n = h('div', { class: 'n' });
+  const reset = h('button', { class: 'reset', onclick: () => { porzVista = r.porzioni; aggiorna(); } });
+  const tab = h('div'), leg = h('div', { class: 'leg' });
+  const cambia = d => { porzVista = Math.max(1, Math.min(99, porzVista + d)); aggiorna(); };
+  function aggiorna() {
+    n.textContent = String(porzVista);
+    reset.textContent = porzVista !== r.porzioni ? 'Torna a ' + r.porzioni : '';
+    const f = porzVista / r.porzioni;
+    let avviso = false;
+    tab.replaceChildren(...r.ingredienti.map(i => {
+      const q = qtaScalata(i, f);
+      if (q.avviso) avviso = true;
+      return h('div', { class: 'ing' },
+        h('div', { class: 'q' }, q.testo, q.avviso ? h('sup', { text: ' =' }) : null),
+        h('div', { class: 'n' }, nomeScalato(i, q), i.nota ? h('small', { text: i.nota }) : null));
+    }));
+    leg.textContent = avviso ? '= quantità non scalata con le porzioni' : '';
+  }
+  const foto = h('img', { class: 'foto', alt: 'Foto della ricetta', style: 'display:none' });
+  const fotoBox = h('div');
+  riempi(vista,
+    h('div', { class: 'titolo', text: r.titolo }),
+    h('div', { class: 'porz' }, h('div', { class: 'l' }, 'Dosi per persone', h('div', null, reset)),
+      h('button', { class: 'pb', 'aria-label': 'Meno', onclick: () => cambia(-1) }, '−'), n,
+      h('button', { class: 'pb', 'aria-label': 'Più', onclick: () => cambia(1) }, '+')),
+    tab, leg,
+    r.preparazione ? [h('div', { class: 'sez', text: 'Preparazione' }), h('div', { class: 'prep', text: r.preparazione })] : null,
+    r.note ? [h('div', { class: 'sez', text: 'Le mie note' }), h('div', { class: 'nota', text: r.note })] : null,
+    r.foto ? [h('div', { class: 'sez', text: 'Foto' }), fotoBox] : null,
+    h('div', { class: 'azioni' },
+      h('button', { class: 'tbtn prim', onclick: () => apriCondividi(r) }, 'Condividi'),
+      h('button', { class: 'tbtn', onclick: () => vai('modifica', r.id) }, 'Modifica'),
+      h('button', { class: 'tbtn danger', onclick: () => elimina(r) }, 'Elimina')));
+  aggiorna();
+  if (r.foto) {
+    fotoBox.append(foto);
+    fotoLeggi(r.id).then(url => {
+      if (!url || VISTA.id !== r.id) return;
+      foto.src = url; foto.style.display = '';
+      foto.onclick = () => {
+        const z = h('div', { class: 'zoom' }, h('button', { class: 'tbtn', onclick: () => z.remove() }, 'Chiudi'), h('img', { src: url, alt: '' }));
+        document.body.append(z);
+      };
+    }).catch(() => fotoBox.append(h('div', { class: 'leg', text: 'Foto non disponibile.' })));
+  }
+}
+async function elimina(r) {
+  if (!confirm('Eliminare «' + r.titolo + '»? Non si può annullare.')) return;
+  DATI.ricette = DATI.ricette.filter(x => x.id !== r.id);
+  if (!salvaDati()) { DATI = caricaDati(); return; }
+  if (r.foto) { try { await fotoElimina(r.id); } catch (e) {} }
+  toast('Ricetta eliminata');
+  _esciOk = true; history.back();
+}
+
+// ── Condivisione come testo ──────────────────────────────────────────────────
+function apriCondividi(r) {
+  const chk = h('input', { type: 'checkbox', id: 'chk-note', disabled: !r.note });
+  const pre = h('pre');
+  const testo = () => testoCondivisione(r, chk.checked);
+  const agg = () => { pre.textContent = testo(); };
+  chk.addEventListener('change', agg); agg();
+  apriSheet(
+    h('h2', { text: 'Condividi ricetta' }),
+    h('label', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:8px' }, chk, 'Includi le mie note' + (r.note ? '' : ' (nessuna nota)')),
+    pre,
+    h('div', { class: 'piccolo', text: 'Va su WhatsApp come testo, anche a chi ha iPhone. Chi usa il Ricettario la salva con «Incolla ricetta». La foto non è inclusa: si invia a parte.' }),
+    h('button', { class: 'tbtn prim', onclick: async () => {
+      const t = testo();
+      if (navigator.share) { try { await navigator.share({ text: t }); chiudiSheet(); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+    } }, 'Invia (WhatsApp, messaggi…)'),
+    h('button', { class: 'tbtn', onclick: async () => {
+      try { await navigator.clipboard.writeText(testo()); toast('Testo copiato'); } catch (e) { toast('Copia non riuscita'); }
+    } }, 'Copia testo'),
+    h('button', { class: 'tbtn', onclick: chiudiSheet }, 'Chiudi'));
+}
+
+// ── Importazione da testo ────────────────────────────────────────────────────
+function apriIncolla() {
+  const ta = h('textarea', { class: 'in', placeholder: 'Incolla qui il messaggio ricevuto', style: 'min-height:160px;overflow:auto' });
+  apriSheet(
+    h('h2', { text: 'Incolla ricetta' }),
+    h('div', { class: 'piccolo', text: 'Copia il messaggio della ricetta da WhatsApp e incollalo qui. Prima di salvare potrai controllarla e correggerla.' }),
+    ta,
+    h('div', { style: 'height:10px' }),
+    navigator.clipboard && navigator.clipboard.readText ? h('button', { class: 'tbtn', onclick: async () => {
+      try { ta.value = await navigator.clipboard.readText(); } catch (e) { toast('Incolla a mano nel riquadro'); }
+    } }, 'Incolla dagli appunti') : null,
+    h('button', { class: 'tbtn prim', onclick: () => {
+      const r = leggiTestoRicetta(ta.value);
+      if (!r || !r.titolo) { toast('Formato non riconosciuto: servono le voci INGREDIENTI e PREPARAZIONE'); return; }
+      r.id = uid();
+      vai('modifica', null, { preset: r, importata: true });
+    } }, 'Leggi ricetta'),
+    h('button', { class: 'tbtn', onclick: chiudiSheet }, 'Annulla'));
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// MODIFICA
+// ═════════════════════════════════════════════════════════════════════════════
+let righeEl = null;
+function leggiForm() {
+  const g = id => document.getElementById(id);
+  const ing = [...righeEl.querySelectorAll('.riga')].map(rg => {
+    const comb = rg.querySelector('.n').value.trim();
+    const k = comb.indexOf(',');
+    return { qta: rg.querySelector('.q').value.trim(), nome: (k >= 0 ? comb.slice(0, k) : comb).trim(),
+      nota: k >= 0 ? comb.slice(k + 1).trim() : '', fisso: rg.dataset.fisso === '1' };
+  }).filter(i => i.nome || i.qta);
+  return { titolo: g('f-titolo').value.trim(), porzioni: Math.max(1, Math.min(99, parseInt(g('f-porz').value, 10) || 1)),
+    ingredienti: ing, preparazione: g('f-prep').value.replace(/\s+$/, ''), note: g('f-note').value.replace(/\s+$/, '') };
+}
+const snapForm = () => JSON.stringify(leggiForm()) + '|' + (fotoForm == null ? 'x' : fotoForm.length);
+function formSporco() { try { return formSnap != null && snapForm() !== formSnap; } catch (e) { return false; } }
+
+function vistaModifica(r, extra) {
+  const preset = extra && extra.preset;
+  const base = preset || r || { titolo: '', porzioni: 4, ingredienti: [{ qta: '', nome: '', nota: '', fisso: false }], preparazione: '', note: '', foto: false };
+  const nuova = !r;
+  intestazione(nuova ? 'Nuova ricetta' : 'Modifica',
+    h('button', { class: 'tbtn prim', onclick: salvaForm }, 'Salva'));
+  fotoForm = null;
+  const vista = document.getElementById('vista');
+  righeEl = h('div');
+  const leg = h('div', { class: 'leg', text: '⇅ scala con le porzioni · 🔒 fissa (tocca per cambiare) · – non riconosciuta: resta com’è' });
+  const ta = (id, val, ph) => { const t = h('textarea', { class: 'in', id, placeholder: ph, value: val }); t.addEventListener('input', () => autosize(t)); return t; };
+  const prep = ta('f-prep', base.preparazione, 'Come si prepara…');
+  const note = ta('f-note', base.note, 'I tuoi memo su questa ricetta');
+  const fotoPrev = h('img', { class: 'foto', style: 'display:none;max-width:260px', alt: '' });
+  const fotoRm = h('button', { class: 'tbtn danger', style: 'display:none', onclick: () => { fotoForm = ''; aggFoto(); } }, 'Rimuovi foto');
+  const fotoIn = h('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: async () => {
+    const f = fotoIn.files && fotoIn.files[0]; fotoIn.value = '';
+    if (!f) return;
+    try { fotoForm = await ridimensionaFoto(f); aggFoto(); } catch (e) { toast('Foto non leggibile'); }
+  } });
+  let fotoOrig = null;
+  function aggFoto() {
+    const url = fotoForm === '' ? null : (fotoForm || fotoOrig);
+    fotoPrev.style.display = url ? '' : 'none'; if (url) fotoPrev.src = url;
+    fotoRm.style.display = url ? '' : 'none';
+  }
+  riempi(vista,
+    preset && extra.importata ? h('div', { class: 'banner warn' }, h('span', { text: 'Ricetta letta dal testo: controlla ingredienti e quantità, poi salva.' })) : null,
+    h('label', { class: 'c', for: 'f-titolo', text: 'Titolo' }),
+    h('input', { class: 'in', id: 'f-titolo', value: base.titolo, placeholder: 'Es. Insalata russa', enterkeyhint: 'next' }),
+    h('label', { class: 'c', for: 'f-porz', text: 'Dosi per quante persone' }),
+    h('input', { class: 'in', id: 'f-porz', type: 'number', inputmode: 'numeric', min: '1', max: '99', value: String(base.porzioni), style: 'width:110px' }),
+    h('label', { class: 'c', text: 'Ingredienti (quantità · nome, nota)' }),
+    righeEl, leg,
+    h('button', { class: 'tbtn', style: 'margin-top:8px', onclick: () => { aggiungiRiga(null, true); } }, '+ Ingrediente'),
+    h('label', { class: 'c', for: 'f-prep', text: 'Preparazione' }), prep,
+    h('label', { class: 'c', for: 'f-note', text: 'Note' }), note,
+    h('label', { class: 'c', text: 'Foto (es. dall’agenda)' }),
+    h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start' },
+      h('button', { class: 'tbtn', onclick: () => fotoIn.click() }, '📷 Scegli o scatta foto'), fotoRm, fotoIn),
+    fotoPrev,
+    h('div', { style: 'height:24px' }));
+  (base.ingredienti.length ? base.ingredienti : [{ qta: '', nome: '', nota: '', fisso: false }]).forEach(i => aggiungiRiga(i, false));
+  [prep, note].forEach(autosize);
+  if (!nuova && r.foto) fotoLeggi(r.id).then(u => { fotoOrig = u; aggFoto(); }).catch(() => {});
+  if (preset && preset.foto) fotoOrig = null;
+  aggFoto();
+  formSnap = snapForm();
+  if (nuova && !preset) document.getElementById('f-titolo').focus();
+}
+function aggiungiRiga(i, focus) {
+  i = i || { qta: '', nome: '', nota: '', fisso: false };
+  const rg = h('div', { class: 'riga' });
+  rg.dataset.fisso = i.fisso ? '1' : '0';
+  const q = h('input', { class: 'in q', value: i.qta, placeholder: 'Quantità', autocapitalize: 'none', enterkeyhint: 'next' });
+  const n = h('input', { class: 'in n', value: i.nome + (i.nota ? ', ' + i.nota : ''), placeholder: 'Ingrediente, nota', enterkeyhint: 'next' });
+  const ind = h('button', { class: 'ind', type: 'button', 'aria-label': 'Scala o fissa', onclick: () => {
+    if (ind.classList.contains('no') || ind.classList.contains('v')) return;
+    rg.dataset.fisso = rg.dataset.fisso === '1' ? '0' : '1'; agg();
+  } });
+  function agg() {
+    const vuota = !q.value.trim();
+    const ok = !vuota && leggiQta(q.value);
+    ind.className = 'ind' + (vuota ? ' v' : (!ok ? ' no' : ''));
+    ind.textContent = vuota ? '' : (!ok ? '–' : (rg.dataset.fisso === '1' ? '🔒' : '⇅'));
+  }
+  q.addEventListener('input', agg);
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); n.focus(); } });
+  n.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const next = rg.nextElementSibling;
+    if (next) next.querySelector('.q').focus(); else aggiungiRiga(null, true);
+  });
+  const del = h('button', { class: 'del', type: 'button', 'aria-label': 'Togli ingrediente', onclick: () => {
+    if (righeEl.children.length === 1) { q.value = ''; n.value = ''; rg.dataset.fisso = '0'; agg(); return; }
+    rg.remove();
+  } }, '✕');
+  rg.append(q, n, ind, del);
+  righeEl.append(rg); agg();
+  if (focus) q.focus();
+}
+async function salvaForm() {
+  const f = leggiForm();
+  if (!f.titolo) { toast('Scrivi il titolo della ricetta'); document.getElementById('f-titolo').focus(); return; }
+  if (f.ingredienti.some(i => !i.nome)) { toast('C’è una quantità senza nome dell’ingrediente'); return; }
+  const esistente = VISTA.id ? trova(VISTA.id) : null;
+  const preset = VISTA.extra && VISTA.extra.preset;
+  if (!esistente && VISTA.extra && VISTA.extra.importata &&
+      DATI.ricette.some(r => r.titolo.toLowerCase() === f.titolo.toLowerCase()) &&
+      !confirm('Esiste già una ricetta chiamata «' + f.titolo + '». Salvare comunque come nuova ricetta?')) return;
+  const r = normalizzaRicetta(Object.assign({}, esistente || preset || {}, f, {
+    id: esistente ? esistente.id : (preset ? preset.id : uid()),
+    foto: fotoForm === '' ? false : (fotoForm ? true : !!(esistente && esistente.foto)),
+    creata: esistente ? esistente.creata : Date.now(), modificata: Date.now() }));
+  try {
+    if (fotoForm) await fotoSalva(r.id, fotoForm);
+    else if (fotoForm === '' && esistente && esistente.foto) await fotoElimina(r.id);
+  } catch (e) { r.foto = !!(esistente && esistente.foto && fotoForm == null); toast('Foto non salvata (archivio non disponibile)'); }
+  if (esistente) DATI.ricette = DATI.ricette.map(x => x.id === r.id ? r : x); else DATI.ricette.push(r);
+  if (!salvaDati()) { DATI = caricaDati(); return; }
+  formSnap = snapForm();
+  toast('Ricetta salvata');
+  if (esistente) { _esciOk = true; history.back(); }
+  else { history.replaceState({ v: 'dettaglio', id: r.id }, ''); mostra('dettaglio', r.id); }
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// BACKUP (ricette + foto)
+// ═════════════════════════════════════════════════════════════════════════════
+async function creaBackupJson() {
+  const foto = {};
+  try { (await fotoTutte()).forEach(x => { foto[x.id] = x.url; }); } catch (e) {}
+  return JSON.stringify({ _tipo: 'ricettario-backup', _versione: 1, _backup_ts: Date.now(), dati: DATI, foto });
+}
+function segnaBackup() { try { localStorage.setItem(LS_ULTIMO_BACKUP, String(Date.now())); } catch (e) {} if (VISTA.v === 'lista') vistaLista(); }
+async function inviaBackup() {
+  if (!DATI.ricette.length) { toast('Non ci sono ricette da salvare'); return; }
+  const json = await creaBackupJson();
+  const nome = oggiISO() + '-ricettario-backup.json';
+  const file = new File([json], nome, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Backup Ricettario' }); segnaBackup(); chiudiSheet(); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  scaricaFile(json, nome); segnaBackup(); chiudiSheet();
+  toast('Backup scaricato come file');
+}
+function apriBackup() {
+  const ts = ultimoBackupTs();
+  const inp = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: () => ripristina(inp) });
+  apriSheet(
+    h('h2', { text: 'Backup' }),
+    h('div', { class: 'piccolo', text: (ts ? 'Ultimo backup: ' + fmtData(ts) : 'Ultimo backup: mai') + ' · ' + DATI.ricette.length + ' ricette. Il backup include le foto. Mandalo a te stesso (WhatsApp, mail, Drive): se perdi il telefono, i dati sono lì.' }),
+    h('button', { class: 'tbtn prim', onclick: inviaBackup }, 'Invia backup'),
+    h('button', { class: 'tbtn', onclick: () => inp.click() }, 'Ripristina da file'),
+    inp,
+    h('div', { class: 'piccolo', text: 'Il ripristino aggiunge le ricette del file senza cancellare quelle presenti; se una ricetta esiste già, resta la più recente.' }),
+    h('div', { class: 'piccolo', id: 'info-ver' }),
+    h('button', { class: 'tbtn', onclick: chiudiSheet }, 'Chiudi'));
+  if ('caches' in window) caches.keys().then(k => { const e = document.getElementById('info-ver'); if (e) e.textContent = 'Versione: ' + (k.filter(x => x.startsWith('ricettario-')).join(', ') || '—'); });
+}
+function ripristina(inp) {
+  const file = inp.files && inp.files[0]; inp.value = '';
+  if (!file) return;
+  const rd = new FileReader();
+  rd.onload = async () => {
+    let p;
+    try { p = JSON.parse(rd.result); } catch (e) { alert('File non valido: JSON non leggibile.'); return; }
+    if (!p || p._tipo !== 'ricettario-backup' || !p.dati || !Array.isArray(p.dati.ricette)) { alert('Questo file non è un backup del Ricettario.'); return; }
+    let agg = 0, aggiornate = 0, uguali = 0;
+    for (const x of p.dati.ricette) {
+      const r = normalizzaRicetta(x);
+      if (!r.titolo) continue;
+      const ex = trova(r.id);
+      const url = p.foto && typeof p.foto[r.id] === 'string' && p.foto[r.id].startsWith('data:image/') ? p.foto[r.id] : null;
+      if (!ex) { DATI.ricette.push(Object.assign(r, { foto: !!url })); agg++; if (url) { try { await fotoSalva(r.id, url); } catch (e) { r.foto = false; } } }
+      else if (r.modificata > ex.modificata) { Object.assign(ex, r, { foto: !!url || ex.foto }); aggiornate++; if (url) { try { await fotoSalva(r.id, url); } catch (e) {} } }
+      else uguali++;
+    }
+    if (!salvaDati()) return;
+    chiudiSheet(); mostra('lista');
+    toast('Ripristino: ' + agg + ' aggiunte, ' + aggiornate + ' aggiornate, ' + uguali + ' già presenti');
+  };
+  rd.readAsText(file);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// AGGIORNAMENTI (pulsante in basso, giallo quando c'è una nuova versione)
+// ═════════════════════════════════════════════════════════════════════════════
+function setUtility(mode) {
+  const b = document.getElementById('btn-update');
+  const giallo = () => { b.style.background = 'var(--warn-bg)'; b.style.borderColor = 'var(--warn-bd)'; b.style.color = 'var(--warn-fg)'; };
+  if (mode === 'update') { b.textContent = 'Aggiornamento disponibile! Premi qui'; b.onclick = aggiornaApp; giallo(); }
+  else {
+    b.textContent = 'Aggiornamenti';
+    b.style.background = ''; b.style.borderColor = ''; b.style.color = '';
+    b.onclick = () => {
+      if (!window._swReg) { toast('Aggiornamenti non disponibili in questa modalità'); return; }
+      window._swReg.update().then(() => { const r = window._swReg; if (r.waiting) setUtility('update'); else if (r.installing) toast('Aggiornamento trovato, lo preparo…'); else toast('App già aggiornata ✓'); }).catch(() => toast('Controllo non riuscito: sei online?'));
+    };
+  }
+}
+// Attiva la versione nuova (già scaricata) e ricarica. Non toglie cache né registrazione:
+// l'app resta sempre utilizzabile offline. Ricette e foto non vengono mai toccate.
+function aggiornaApp() {
+  sessionStorage.setItem('_sw_reloading', '1');
+  toast('Aggiornamento in corso…');
+  const ricarica = () => location.reload();
+  if (!('serviceWorker' in navigator)) { ricarica(); return; }
+  navigator.serviceWorker.getRegistration().then(reg => {
+    if (!reg) { ricarica(); return; }
+    let fatto = false;
+    const vai = () => { if (!fatto) { fatto = true; ricarica(); } };
+    navigator.serviceWorker.addEventListener('controllerchange', vai);
+    setTimeout(vai, 2500);                               // se il cambio non avviene, si ricarica comunque
+    if (reg.waiting) reg.waiting.postMessage({ tipo: 'SKIP_WAITING' });
+    else if (!reg.installing) vai();                      // già attiva: basta ricaricare (la pagina arriva sempre dalla rete)
+  }).catch(ricarica);
+}
+setTimeout(() => { try { sessionStorage.removeItem('_sw_reloading'); } catch (e) {} }, 5000);
+if ('serviceWorker' in navigator) {
+  const avevaController = !!navigator.serviceWorker.controller;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      window._swReg = reg;
+      reg.update();
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) setUtility('update'); });
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      setInterval(() => reg.update().catch(() => {}), 6 * 60 * 60 * 1000);
+    }).catch(e => console.warn('SW non registrato:', e));
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (sessionStorage.getItem('_sw_reloading') || !avevaController) return;   // prima installazione: niente avviso
+      setUtility('update');
+    });
+  });
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// AVVIO
+// ═════════════════════════════════════════════════════════════════════════════
+document.getElementById('fab').addEventListener('click', () => vai('modifica', null));
+setUtility('ok');
+history.replaceState({ v: 'lista', id: null }, '');
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+mostra('lista');
+</script>
+</body>
+</html>
